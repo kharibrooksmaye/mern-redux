@@ -28,7 +28,7 @@ const twilioVerificationService = process.env.TWILIO_VERIFY!;
 const client = twilio(accountSid, authToken);
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-03-31.basil",
+  apiVersion: "2025-08-27.basil",
 });
 
 const handleSecret = async () => {
@@ -39,7 +39,7 @@ const handleSecret = async () => {
       name: process.env.JWT_SECRET_NAME,
     });
 
-    const payload = secret.payload.data.toString();
+    const payload = secret.payload?.data?.toString();
     if (!process.env.JWT_SECRET_NAME) {
       throw new Error("No secret id provided");
     }
@@ -101,7 +101,7 @@ router.post("/transloadit", async (req, res) => {
     const csv = "https://storage.cloud.google.com/testinggggg/csv.png";
     const pdf = "https://storage.cloud.google.com/testinggggg/pdf.png";
 
-    const finalOutput = [];
+    const finalOutput: any[] = [];
 
     if (watermarked && filter && ipad_encoded) {
       watermarked.forEach(async (obj, i) => {

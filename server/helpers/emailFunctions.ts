@@ -28,7 +28,7 @@ interface User {
 const getPasswordResetURL = (user: Partial<IUser>, token: string): string =>
   `${emailURL}/updatepw/${user._id}/${token}`;
 
-const resetPasswordTemplate = (user, url) => {
+const resetPasswordTemplate = (user: Partial<IUser>, url: string) => {
   const from = process.env.ELOG;
   const to = user.email;
   const subject = "Zephyr Analytics, LLC Password Reset";

@@ -18,6 +18,10 @@ const createTokenFromHash = ({
   password: passwordHash,
   _id: userId,
   createdAt,
+}: {
+  password: string;
+  _id: string;
+  createdAt: Date;
 }) => {
   const secret = `${passwordHash}-${createdAt}`;
   const token = jwt.sign({ userId }, secret, {
@@ -44,6 +48,9 @@ const sendPasswordResetEmail = async (
   const { email } = req.params;
   try {
     const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "No user found with this email" });
+    }
     const token = createTokenFromHash(user);
     const url = getPasswordResetURL(user, token);
     const emailTemplate = resetPasswordTemplate(user, url);
@@ -87,6 +94,9 @@ const receiveNewPassword = (
 
   User.findOne({ _id: userId })
     .then((user) => {
+      if (!user) {
+        return res.status(404).json("Invalid user");
+      }
       const secret = `${user.password}-${user.createdAt}`;
       const payload = jwt.verify(token, secret) as JwtPayload;
       if (payload.userId === user.id) {
@@ -169,7 +179,7 @@ const sendVerificationEmail = async (
   } catch (error) {
     console.log(error);
     console.log("goddamn");
-    res.status(404).json(error);
+    res.status(404).json({ error: error instanceof Error ? error.message : String(error) });
   }
 };
 

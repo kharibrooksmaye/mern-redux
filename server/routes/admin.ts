@@ -18,8 +18,8 @@ interface AdminData {
   tasks: any;
 }
 const transloadit = new TransloaditClient({
-  authKey: process.env.TRANSLOADIT_KEY,
-  authSecret: process.env.TRANSLOADIT_SECRET,
+  authKey: process.env.TRANSLOADIT_KEY!,
+  authSecret: process.env.TRANSLOADIT_SECRET!,
 });
 const compute = google.compute({ version: "v1" });
 
@@ -131,7 +131,7 @@ router.get("/event", async (req, res) => {
       }
     }, 10000);
 
-    req.on("close", (err) => {
+    req.on("close", (err?: Error) => {
       clearInterval(eventInterval);
       res.end();
     });
@@ -146,7 +146,7 @@ router.get("/gce", async (req, res) => {
     res.status(200).json(data as compute_v1.Schema$Instance[]);
   } catch (error) {
     console.log(error);
-    res.status(401).json({ error: error.message });
+    res.status(401).json({ error: error instanceof Error ? error.message : String(error) });
   }
 });
 
@@ -221,7 +221,7 @@ router.get("/users/", async (req, res) => {
     res.status(200).json(users);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
   }
 });
 
